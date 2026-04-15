@@ -1,0 +1,82 @@
+const CategoryModel = require(`../Models/CategoryModel`);
+const slugify = require(`slugify`);
+const asyncHandler = require("express-async-handler");
+
+//create category
+exports.createcategories = asyncHandler(async (req, res) => {
+  const name = req.body.name;
+  const category = await CategoryModel.create({ name, slug: slugify(name) });
+  res.status(201).json({ data: category });
+});
+
+//show all categories
+exports.getcategories = asyncHandler(async (req, res) => {
+  const page = req.query.page * 1 || 1;
+  const limit = req.query.limit * 1 || 5;
+  const skip = (page - 1) * limit;
+
+  const getcategories = await CategoryModel.find().skip(skip).limit(limit);
+  res.status(200).json({
+    results: categories.length,
+    page: page,
+    data: categories,
+  });
+});
+
+exports.getcategory = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  const category = await CategoryModel.findById(id);
+
+  if (!category) {
+    return res.status(404).json({
+      message: "Category not found",
+    });
+  }
+
+  res.status(200).json({
+    data: category,
+  });
+});
+
+exports.updatecategory = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  const category = await CategoryModel.findById(id);
+
+  if (!category) {
+    return res.status(404).json({
+      message: "Category not found",
+    });
+  }
+
+  const updatedcategory = await CategoryModel.findByIdAndUpdate(
+    id,
+    {
+      name: req.body.name,
+      slug: req.body.name ? slugify(req.body.name) : category.slug,
+    },
+    { new: true },
+  );
+
+  res.status(200).json({
+    data: updatedcategory,
+  });
+});
+exports.deletecategory = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  const category = await CategoryModel.findById(id);
+
+  if (!category) {
+    return res.status(404).json({
+      message: "Category not found",
+    });
+  }
+
+  await CategoryModel.findByIdAndDelete(id);
+
+  res.status(200).json({
+    message: "Category deleted successfully",
+  });
+});
